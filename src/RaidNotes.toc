@@ -1,20 +1,21 @@
-## Interface: 11506
+## Interface: 11509, 20506, 30405, 40402, 50504, 16001
 ## Title: RaidNotes
-## Version: 4.0.0
-## Notes: An addon for managing personal raid notes
+## Version: @project-version@
+## Notes: Personal raid notes that follow you from boss to boss
 ## Author: Voodoomoose
+## IconTexture: Interface\Icons\INV_Misc_Head_Murloc_01
 ## SavedVariables: RaidNotes
+## X-Curse-Project-ID: 591897
 
 Embeds.xml
 
-Constants.lua
-Utilities.lua
-RaidsDb.lua
-UserNotes.lua
-RaidNotes.lua
-NotesWidget.lua
-Journal.lua
-Notes.lua
 Raids.lua
-Mappers.lua
-Tests.lua
+Compat.lua
+Notes.lua
+Tracker.lua
+TestMode.lua
+UI\Theme.lua
+UI\Overlay.lua
+UI\Journal.lua
+UI\TestPanel.lua
+Main.lua

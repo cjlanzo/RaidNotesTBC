@@ -39,6 +39,10 @@ luac.out
 *.x86_64
 *.hex
 
-/build
-/release
+# Packager output
+/.release
+
+# Ace3 libraries, fetched by the packager (see .pkgmeta externals)
+/src/Libs
+
 .vscode/

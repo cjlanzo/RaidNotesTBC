@@ -1,26 +1,36 @@
 # RaidNotes
 
-## Overview
+Write notes for each raid boss, and for the trash before it. RaidNotes shows the right ones on your screen as you clear the raid.
 
-RaidNotes is an addon that allows you to set personal raid notes for each boss within all raids. Additionally, you can set notes for trash sections that come before each boss. The addon will handle progressing the notes as you clear the instance. This addon currently only works for 25m raids.
+Works on Era, TBC, Wrath, Cata, Mists and Forever. The journal lists the raids of the client you're playing.
 
 ## Usage
 
-* Click on the Murloc minimap icon to open the editor
-* Click on a raid and boss that you want to edit and add notes for trash and/or boss and click accept
-* With the editor open - drag/resize the notes pane (this is where notes will show up)
-* When you enter an instance that it recognizes it will display notes for the first boss
-* As you progress through the instance it will automatically update which notes are displayed. Triggers include when a boss begins, ends, or is targeted
-* You can set the boss order via the order dropdown on each boss page to control the order that the notes pop up in
+1. Click the murloc on your minimap, or type `/raidnotes`, to open the journal.
+2. Pick a raid and a boss, then type your notes. They save as you type.
+3. While the journal is open, drag the on-screen notes to move them, or drag their corner to resize them.
+4. If your raid kills bosses in a different order, change it with the up and down arrows next to the boss's name.
 
-## Todo
+## When notes change
 
-* Allow customization of boss routing with an instance
-* Make notes advance to the next trash section as a boss encounter begins (so you see current boss and the trash after it rather than before)
-* Add options to allow customization of font size, notes opacity, etc
-* Add version outdated notification on login
+- **You zone in:** the first living boss.
+- **You target a boss:** that boss. Forever hides targets from addons, so this doesn't work there.
+- **You pull a boss:** that boss.
+- **You kill a boss:** the next living boss.
+- **You click the arrows on the notes:** the previous or next boss.
 
-## Known Issues
+A wipe leaves the notes where they are.
 
-* Notes can be dragged off screen and it causes them to disappear. If you reload your UI it will reappear as a workaround for now
-* Probably some bugs surrounding setting duplicate raid order numbers
+## Test mode
+
+Type `/raidnotes test`, or click **Test mode** in the journal, to try your notes from anywhere. Zone in, target, pull, wipe and kill with the buttons, and the notes react as they would in the raid. The log shows each event and what the addon did with it. Pulling a real boss ends test mode.
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `/raidnotes` | Open or close the journal |
+| `/raidnotes test` | Simulate a raid |
+| `/raidnotes show`, `/raidnotes hide` | Show or hide the notes |
+| `/raidnotes minimap` | Show or hide the minimap button |
+| `/raidnotes debug` | Print recent events, and new ones as they happen |
