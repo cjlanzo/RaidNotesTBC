@@ -1,0 +1,42 @@
+package-as: RaidNotes
+
+# The addon lives in src/. Embeds.xml loads the Ace3 libraries from src/Libs,
+# which the externals below fill in at build time.
+move-folders:
+  RaidNotes/src: RaidNotes
+
+# Pinned to the Ace3 commit that fixes AceDB's region key on beta clients.
+# Move to a Release-r tag once one includes it.
+externals:
+  src/Libs/LibStub:
+    url: https://github.com/WoWUIDev/Ace3
+    commit: a3604956e6e98a2b41144e7dbffadb21b917f828
+    path: LibStub
+  src/Libs/CallbackHandler-1.0:
+    url: https://github.com/WoWUIDev/Ace3
+    commit: a3604956e6e98a2b41144e7dbffadb21b917f828
+    path: CallbackHandler-1.0
+  src/Libs/AceAddon-3.0:
+    url: https://github.com/WoWUIDev/Ace3
+    commit: a3604956e6e98a2b41144e7dbffadb21b917f828
+    path: AceAddon-3.0
+  src/Libs/AceConsole-3.0:
+    url: https://github.com/WoWUIDev/Ace3
+    commit: a3604956e6e98a2b41144e7dbffadb21b917f828
+    path: AceConsole-3.0
+  src/Libs/AceDB-3.0:
+    url: https://github.com/WoWUIDev/Ace3
+    commit: a3604956e6e98a2b41144e7dbffadb21b917f828
+    path: AceDB-3.0
+
+# Players read this on CurseForge and GitHub Releases.
+manual-changelog:
+  filename: CHANGELOG.md
+  markup-type: markdown
+
+# Dev-only files. Files starting with a period are always left out.
+ignore:
+  - spec
+  - AGENTS.md
+  - CLAUDE.md
+  - build.cmd

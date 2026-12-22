@@ -1,0 +1,17 @@
+#!/bin/sh
+# Lint and test before each commit. Enable with: git config core.hooksPath .githooks
+# Skip once with: git commit --no-verify
+cd "$(dirname "$0")/.." || exit 1
+
+case "$(uname)" in
+    MINGW*|MSYS*) exec wsl.exe -- sh .githooks/pre-commit ;;
+esac
+
+BIN="$HOME/rn-lua/lua/bin"
+
+if [ ! -x "$BIN/luacheck" ] || [ ! -x "$BIN/busted" ]; then
+    echo "pre-commit: no luacheck or busted in $BIN. See \"Tests and lint\" in AGENTS.md." >&2
+    exit 1
+fi
+
+"$BIN/luacheck" -q src spec && "$BIN/busted" -o utfTerminal
