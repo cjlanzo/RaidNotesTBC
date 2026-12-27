@@ -11,6 +11,8 @@ read_globals = {
     "LibStub", "CreateFrame", "UIParent", "STANDARD_TEXT_FONT", "strsplit",
     "GetBuildInfo", "GetInstanceInfo", "RequestRaidInfo", "UnitExists", "UnitGUID", "UnitIsDead", "issecretvalue",
     "C_RaidLocks", "C_Secrets", "C_Map", "GetSubZoneText", "date",
+    "C_Spell", "C_Item", "C_TooltipInfo", "C_Container", "GetInventoryItemID", "GameTooltip", "GetCursorInfo", "ClearCursor", "GetSpellBaseCooldown",
+    "UnitClass", "UnitRace",
 }
 globals = { "UISpecialFrames" }
 

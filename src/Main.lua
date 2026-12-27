@@ -21,14 +21,14 @@ local DEFAULTS = {
         locations = {},
     },
     char = {
-        encounters = {},
         raidOrder = {},
+        lengths = {},
         framePos = { point = "CENTER", xOfs = -640, yOfs = 0, width = 400, height = 400 },
     },
 }
 
 local HELP = {
-    "/raidnotes - open or close the journal",
+    "/raidnotes or /rn - open or close the journal",
     "/raidnotes test - simulate a raid",
     "/raidnotes show, /raidnotes hide - show or hide the notes",
     "/raidnotes minimap - show or hide the minimap button",
@@ -42,7 +42,9 @@ end
 function RaidNotes:OnInitialize()
     self.db = LibStub("AceDB-3.0"):New(ADDON_NAME, DEFAULTS)
     self.raidSet = ns.Compat.GetRaidSet()
-    self.notes = ns.NewNotes(self.db.char)
+    self.profiles = ns.NewProfiles(self.db.char, ns.StartingCooldowns(select(2, UnitClass("player")), (select(2, UnitRace("player")))))
+    self.notes = ns.NewNotes(self.db.char, self.profiles)
+    self.plans = ns.NewPlans(self.profiles, self.db.char.lengths)
     self.log = {}
 
     self.tracker = ns.NewTracker({
@@ -74,14 +76,31 @@ function RaidNotes:OnInitialize()
         onChange = Refresh,
     })
 
+    local shareOptions = {
+        profiles = self.profiles,
+        raidSet = self.raidSet,
+        lengths = self.db.char.lengths,
+        onImport = function() self.journal:Select(self.journal.boss) end,
+    }
+    self.importWindow = ns.NewImportWindow(shareOptions)
+    self.exportWindow = ns.NewExportWindow(shareOptions)
+
+    self.groupWindow = ns.NewGroupWindow(self.plans, function() self.journal:Select(self.journal.boss) end)
+
     self.journal = ns.NewJournal({
         raidSet = self.raidSet,
         notes = self.notes,
+        plans = self.plans,
+        profiles = self.profiles,
+        onImport = function() self.importWindow:Show() end,
+        onExport = function() self.exportWindow:Show() end,
+        onEditGroups = function() self.groupWindow:Show() end,
         onChange = Refresh,
         onTest = function(raid) self.testPanel:Start(raid) end,
     })
 
     self:RegisterChatCommand("raidnotes", "OnCommand")
+    self:RegisterChatCommand("rn", "OnCommand")
     self:AddMinimapButton()
     self:ListenForEvents()
 end
@@ -154,10 +173,25 @@ function RaidNotes:StopTest()
     self:Refresh()
 end
 
+local function DescribeBoss(boss, seconds)
+    local parts = {}
+    if boss.mobType then table.insert(parts, boss.mobType) end
+    if seconds then table.insert(parts, "~" .. ns.FormatTime(seconds)) end
+    return table.concat(parts, "  \194\183  ")
+end
+
 function RaidNotes:GetView()
     if self.journal:IsShown() and not self.test then
         local boss = self.journal.boss
-        return { raid = boss.raid, status = "PREVIEW", title = boss.name, notes = self.notes:Get(boss), canStep = false }
+        return {
+            raid = boss.raid,
+            status = "PREVIEW",
+            title = boss.name,
+            detail = DescribeBoss(boss, self.plans:GetLength(boss)),
+            notes = self.notes:Get(boss),
+            plan = self.plans:Describe(boss),
+            canStep = false,
+        }
     end
 
     local tracker = self:ActiveTracker()
@@ -168,7 +202,9 @@ function RaidNotes:GetView()
 
     if boss then
         view.title = boss.name
+        view.detail = DescribeBoss(boss, self.plans:GetLength(boss))
         view.notes = self.notes:Get(boss)
+        view.plan = self.plans:Describe(boss)
         view.color = tracker.fighting == boss and Theme.colors.danger or nil
     else
         view.title = "Raid complete!"
@@ -184,6 +220,7 @@ function RaidNotes:Refresh()
 
     self.overlay:Render(self:GetView())
     self.overlay:SetUnlocked(self.journal:IsShown())
+    if self.groupWindow:IsShown() then self.groupWindow:Render() end
 end
 
 function RaidNotes:ToggleJournal()

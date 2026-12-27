@@ -9,4 +9,9 @@
 - Previous and next arrows on the notes let you pick the boss yourself.
 - On Forever, targeting a boss no longer switches notes, because the game hides targets from addons. Notes switch when you pull or kill a boss, or when you use the arrows.
 - If you zone in after some bosses are already dead, notes start at the next living boss, on clients that share that information with addons.
+- Plan each boss with icons: pick two trinkets from a list of your own, choose a damage or health potion, and say when to use your cooldowns (on pull, on cooldown, at a boss %, at a time, or in your own words). Your notes list what to use at each moment of the fight.
+- Cooldowns are grouped by length. Combine or split the groups for every boss at once in the Cooldown groups window.
+- Notes show how long you expect the fight to last. On Forever they also show the boss's creature type.
+- `/rn` works as a shorter `/raidnotes`.
+- Profiles keep separate notes and plans for each spec. Export one as text, or import someone else's.
 - Notes you wrote in earlier versions are kept.

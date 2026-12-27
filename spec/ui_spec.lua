@@ -7,7 +7,7 @@ describe("the journal", function()
         game.addon.journal.fields.boss.edit:Type("spread out")
         game.addon.journal.fields.trash.edit:Type("cc the left pack")
 
-        assert.same({ trash = "cc the left pack", boss = "spread out" }, game.savedVariables.char.encounters[3491])
+        assert.same({ trash = "cc the left pack", boss = "spread out" }, game.savedVariables.char.profiles.Default.encounters[3491])
         assert.same({ trash = "cc the left pack", boss = "spread out" }, game.addon:GetView().notes)
     end)
 
@@ -17,8 +17,8 @@ describe("the journal", function()
         game.addon.journal:Select(game:boss(664))
         game.addon.journal:Select(game:boss(663))
 
-        assert.equal("decurse", game.savedVariables.char.encounters[663].boss)
-        assert.is_nil(game.savedVariables.char.encounters[664])
+        assert.equal("decurse", game.savedVariables.char.profiles.Default.encounters[663].boss)
+        assert.is_nil(game.savedVariables.char.profiles.Default.encounters[664])
     end)
 
     it("previews the selected boss, then returns to the raid when closed", function()

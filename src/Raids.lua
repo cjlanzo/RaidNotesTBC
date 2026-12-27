@@ -11,11 +11,38 @@ function RaidSet:GetBossByEncounter(encounterID)
     return self.bossesByEncounter[encounterID]
 end
 
+local MOB_TYPES = {
+    [1084] = "Dragonkin",
+    [3337] = "Humanoid",
+    [3338] = "Elemental",
+    [3339] = "Giant, Humanoid, Dragonkin",
+    [3340] = "Humanoid, Beast",
+    [3341] = "Humanoid",
+    [3342] = "Humanoid",
+    [3343] = "Humanoid",
+    [3344] = "Elemental",
+    [3345] = "Undead",
+    [3346] = "Undead",
+    [3347] = "Humanoid",
+    [3348] = "Dragonkin",
+    [3349] = "Humanoid",
+    [3483] = "Elemental",
+    [3484] = "Giant",
+    [3485] = "Demon",
+    [3486] = "Humanoid",
+    [3487] = "Humanoid",
+    [3488] = "Demon",
+    [3489] = "Beast",
+    [3490] = "Humanoid",
+    [3491] = "Beast",
+}
+
 local function Boss(encounterIDs, name, ...)
     if type(encounterIDs) == "number" then encounterIDs = { encounterIDs } end
 
     -- Notes are saved under the first ID. The rest are what other clients call the same fight.
     local boss = { id = encounterIDs[1], encounterIDs = encounterIDs, name = name, npcs = {} }
+    boss.mobType = MOB_TYPES[boss.id]
     for _, npcID in ipairs({ ... }) do boss.npcs[npcID] = true end
 
     return boss
@@ -81,14 +108,14 @@ ns.RaidSets = {
         Raid(2981, "Hyjal Summit", {
             Boss(3337, "Bandalar, Summit Guardian", 249790),
             Boss(3338, "Old Gloomlurker", 250070, 265113),
+            Boss(3345, "Gharalis the Abyssal", 250075),
+            Boss(3346, "Kathris the Haunted", 250077),
+            Boss(3344, "Ancient of Decay", 250076),
             Boss(3339, "Time-Lost Battalion", 250080, 250081, 261790),
             Boss(3340, "Sylvestris and Stormwraith", 257638, 250071),
             Boss(3341, "Priestess of the Eclipse", 249787),
             Boss(3342, "The Restoration of Ala'ro", 253861, 250073, 254160, 254161),
             Boss(3343, "Tracker Stillwind", 250074),
-            Boss(3344, "Ancient of Decay", 250076),
-            Boss(3345, "Gharalis the Abyssal", 250075),
-            Boss(3346, "Kathris the Haunted", 250077),
             Boss(3347, "Council of Thorns", 250082, 250083, 250084, 250085),
             Boss(3348, "Nythus the Dreambound", 250078),
             Boss(3349, "The Wild King", 250079),
