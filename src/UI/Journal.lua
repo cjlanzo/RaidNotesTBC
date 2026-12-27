@@ -6,9 +6,9 @@ local SIDEBAR_WIDTH = 250
 local WIDTH = 820
 local CONTENT_LEFT = SIDEBAR_WIDTH + 28
 
--- options: raidSet, notes, onChange(), onTest(raid)
+-- options: raidSet, notes, plans, profiles, onChange(), onTest(raid), onImport(), onExport(), onEditGroups()
 function ns.NewJournal(options)
-    local journal = Theme.Window("RaidNotesJournal", "Raid Notes", WIDTH, 560)
+    local journal = Theme.Window("RaidNotesJournal", "Raid Notes", WIDTH, 740)
     journal:SetPoint("CENTER")
 
     local notes = options.notes
@@ -38,6 +38,13 @@ function ns.NewJournal(options)
     position:SetPoint("RIGHT", earlier, "LEFT", -8, 0)
     bossName:SetWordWrap(false)
 
+    local planEditor = ns.NewPlanEditor(journal, options.plans, function()
+        journal:RenderList()
+        options.onChange()
+    end, options.onEditGroups)
+    planEditor:SetPoint("TOPLEFT", CONTENT_LEFT, -94)
+    planEditor:SetPoint("TOPRIGHT", -14, -94)
+
     local function Field(field, title, color)
         local label = Theme.Text(journal, 11, color, title)
         local area = Theme.TextArea(journal, function(text)
@@ -50,8 +57,8 @@ function ns.NewJournal(options)
     end
 
     local trash = Field("trash", "TRASH BEFORE THIS BOSS", Theme.colors.trash)
-    trash.label:SetPoint("TOPLEFT", bossName, "BOTTOMLEFT", 0, -18)
-    trash.area:SetSize(WIDTH - CONTENT_LEFT - 14, 170)
+    trash.label:SetPoint("TOPLEFT", planEditor, "BOTTOMLEFT", 0, -14)
+    trash.area:SetSize(WIDTH - CONTENT_LEFT - 14, 80)
 
     local boss = Field("boss", "BOSS", Theme.colors.accent)
     boss.label:SetPoint("TOPLEFT", trash.area, "BOTTOMLEFT", 0, -14)
@@ -63,6 +70,17 @@ function ns.NewJournal(options)
 
     local testButton = Theme.Button(journal.bar, "Test mode", 90, function() options.onTest(journal.raid) end)
     testButton:SetPoint("RIGHT", journal.close, "LEFT", -8, 0)
+    local exportButton = Theme.Button(journal.bar, "Export", 70, options.onExport)
+    exportButton:SetPoint("RIGHT", testButton, "LEFT", -8, 0)
+    local importButton = Theme.Button(journal.bar, "Import", 70, options.onImport)
+    importButton:SetPoint("RIGHT", exportButton, "LEFT", -8, 0)
+
+    local profileMenu = ns.NewProfileMenu(journal, options.profiles, function() journal:Select(journal.boss) end)
+    local profileButton = Theme.Button(journal.bar, "", 170, function() profileMenu:SetShown(not profileMenu:IsShown()) end)
+    profileButton:SetPoint("RIGHT", importButton, "LEFT", -8, 0)
+    profileButton.label:SetWidth(154)
+    profileButton.label:SetWordWrap(false)
+    profileMenu:SetPoint("TOPRIGHT", profileButton, "BOTTOMRIGHT", 0, -4)
 
     local rows = {}
 
@@ -97,7 +115,7 @@ function ns.NewJournal(options)
                 row = GetRow(count)
                 row.label:SetText(("   %d.  %s"):format(index, raidBoss.name))
                 row.label:SetTextColor(unpack(raidBoss == self.boss and Theme.colors.text or Theme.colors.muted))
-                row.note:SetText(notes:HasAny(raidBoss) and "notes" or "")
+                row.note:SetText(notes:HasAny(raidBoss) and "notes" or options.plans:Has(raidBoss) and "plan" or "")
                 row:SetSelected(raidBoss == self.boss)
                 row.onSelect = function() self:Select(raidBoss) end
 
@@ -122,6 +140,8 @@ function ns.NewJournal(options)
         bossName:SetText(selected.name)
         trash.area:SetText(saved.trash)
         boss.area:SetText(saved.boss)
+        planEditor:Render(selected)
+        profileButton.label:SetText("Profile: " .. options.profiles:ActiveName())
 
         self:RenderList()
         options.onChange()
@@ -135,6 +155,8 @@ function ns.NewJournal(options)
 
     journal.fields = { trash = trash.area, boss = boss.area }
     journal.rows = rows
+    journal.planEditor, journal.profileMenu = planEditor, profileMenu
+    journal.profileButton, journal.importButton, journal.exportButton = profileButton, importButton, exportButton
     journal:Select(notes:GetOrder(options.raidSet.raids[1])[1])
     journal:SetScript("OnShow", options.onChange)
     journal:SetScript("OnHide", options.onChange)

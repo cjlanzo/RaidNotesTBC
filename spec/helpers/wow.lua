@@ -18,7 +18,7 @@ wow.clients = {
     { name = "Cata", interface = 40402, raidSet = "cata" },
     { name = "Mists", interface = 50504, raidSet = "mists" },
     -- Hides enemy units from addons
-    { name = "Forever", interface = 16001, raidSet = "forever", secrets = true },
+    { name = "Forever", interface = 16001, raidSet = "forever", secrets = true, tooltipInfo = true },
 }
 
 function wow.client(name)
@@ -108,6 +108,15 @@ local function FakeGameApis(game, client)
         local frame = widgets.Create(frameType, parent)
         frame.name = name
         table.insert(game.frames, frame)
+        if name then api[name] = frame end
+
+        if frameType == "GameTooltip" then
+            frame.itemTooltips = game.itemTooltips
+            for line = 1, 10 do
+                api[name .. "TextLeft" .. line] = { GetText = function() return frame.lines[line] end }
+            end
+        end
+
         return frame
     end
 
@@ -139,6 +148,49 @@ local function FakeGameApis(game, client)
         end,
     }
 
+    function api.UnitClass() return game.class, game.class end
+    function api.UnitRace() return game.race, game.race end
+
+    function api.GetCursorInfo()
+        if game.cursor then return unpack(game.cursor) end
+    end
+    function api.ClearCursor() game.cursor = nil end
+
+    function api.GetSpellBaseCooldown(spellID) return (game.spellCooldowns[spellID] or 0) * 1000, 1500 end
+    api.C_Spell = { GetSpellTexture = function(spellID) return spellID end }
+    api.C_Item = {
+        GetItemIconByID = function(itemID)
+            if itemID ~= 250937 or client.name == "Forever" then return itemID end
+        end,
+        -- Every fake item in a bag or worn is a trinket, unless game.otherItems has it
+        GetItemInfoInstant = function(itemID)
+            return itemID, "", "", game.otherItems[itemID] and "INVTYPE_CHEST" or "INVTYPE_TRINKET"
+        end,
+        GetItemNameByID = function(itemID) return game.itemNames[itemID] end,
+        RequestLoadItemDataByID = function() end,
+        GetItemSpell = function(itemID)
+            for _, line in ipairs(game.itemTooltips[itemID] or {}) do
+                if line:find("^Use:") then return "Use", 1 end
+            end
+        end,
+    }
+
+    api.C_Container = {
+        GetContainerNumSlots = function(bag) return bag == 1 and #game.bag or 0 end,
+        GetContainerItemID = function(_, slot) return game.bag[slot] end,
+    }
+    function api.GetInventoryItemID(_, slot) return game.worn[slot] end
+
+    if client.tooltipInfo then
+        api.C_TooltipInfo = {
+            GetItemByID = function(itemID)
+                local lines = {}
+                for index, text in ipairs(game.itemTooltips[itemID] or {}) do lines[index] = { leftText = text } end
+                return { lines = lines }
+            end,
+        }
+    end
+
     api.date = os.date
     api.C_Map = { GetBestMapForUnit = function() return game.mapID end }
     function api.GetSubZoneText() return game.subzone end
@@ -167,7 +219,7 @@ end
 
 -- Load the addon into a fresh fake client. Returns a game object for driving it.
 -- savedDb, if given, is { char = ..., profile = ... } from an earlier session.
-function wow.load(client, savedDb)
+function wow.load(client, savedDb, player)
     if type(client) == "string" then client = wow.client(client) end
 
     local game = {
@@ -180,9 +232,19 @@ function wow.load(client, savedDb)
         lockouts = {},
         raidInfoRequests = 0,
         subzone = "",
+        class = player and player.class or "WARRIOR",
+        race = player and player.race or "Human",
+        spellCooldowns = {},
+        itemNames = {},
+        itemTooltips = {},
+        otherItems = {},
+        bag = {},
+        worn = {},
     }
 
     local env = FakeGameApis(game, client)
+    env.GameTooltip = widgets.Create("GameTooltip")
+    env.GameTooltip.itemTooltips = game.itemTooltips
     env.LibStub = FakeLibStub(game)
     env._G = env
     setmetatable(env, { __index = _G })
@@ -232,6 +294,9 @@ function wow.load(client, savedDb)
     function game:lock(raidID, encounterID, difficultyID)
         self.lockouts[("%d:%d:%d"):format(raidID, difficultyID or 1, encounterID)] = true
     end
+
+    function game:holdItem(itemID) self.cursor = { "item", itemID, "" } end
+    function game:holdSpell(spellID) self.cursor = { "spell", 1, "spell", spellID } end
 
     function game:slash(input) self.slashCommands.raidnotes(input) end
 

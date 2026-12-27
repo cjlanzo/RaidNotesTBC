@@ -11,6 +11,31 @@ Works on Era, TBC, Wrath, Cata, Mists and Forever. The journal lists the raids o
 3. While the journal is open, drag the on-screen notes to move them, or drag their corner to resize them.
 4. If your raid kills bosses in a different order, change it with the up and down arrows next to the boss's name.
 
+## Boss plans
+
+Above each boss's notes is a plan. Whatever you set there shows on the on-screen notes too.
+
+- **Trinkets:** hover a slot to list the trinkets you wear or have in your bags, and click one. Trinkets made for the boss's creature type come first, and ones made for another type come last. You can also drag a trinket onto a slot. Right-click to clear it. A trinket with a use effect joins your cooldowns.
+- **Potion:** click the damage potion or the health potion. The bright one is selected.
+- **When to use cooldowns:** click **Pull**, **On CD**, **%**, **Time**, **Custom** or **Skip** for each group. On CD works out when the group is ready again and lists it at that time. Lit buttons are on, and you can combine them, such as Pull and 20%. Turning one off keeps what you typed.
+- **Fight length:** how long you expect the fight to last, such as `2:15`.
+
+The notes show a row for each moment of the fight, with the icons of everything to use then.
+
+### Cooldown groups
+
+Cooldowns of the same length share a group. Click **Edit cooldown groups** to change that for every boss in the profile.
+
+- Drag an icon to another group to combine them, or to **New group** to split it off.
+- Drag a spell from your spellbook, or a consumable, onto the box at the bottom to add it. Right-click it to remove it.
+- Your on-use trinkets are always listed. They only count on bosses you picked them for.
+
+## Profiles
+
+Click **Profile** at the top of the journal to switch profiles, or to copy, rename or delete the current one. Each profile has its own notes and plans, so you can keep one per spec. Fight lengths and boss order are shared between them.
+
+Click **Export** to copy the current profile as text. Click **Import** to paste in someone else's. An import changes only the bosses and settings it mentions.
+
 ## When notes change
 
 - **You zone in:** the first living boss.
@@ -29,7 +54,7 @@ Type `/raidnotes test`, or click **Test mode** in the journal, to try your notes
 
 | Command | What it does |
 | --- | --- |
-| `/raidnotes` | Open or close the journal |
+| `/raidnotes` or `/rn` | Open or close the journal |
 | `/raidnotes test` | Simulate a raid |
 | `/raidnotes show`, `/raidnotes hide` | Show or hide the notes |
 | `/raidnotes minimap` | Show or hide the minimap button |

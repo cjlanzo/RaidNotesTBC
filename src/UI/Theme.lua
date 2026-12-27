@@ -11,6 +11,7 @@ Theme.colors = {
     hover = { 1, 1, 1, 0.05 },
     accent = { 0.25, 0.82, 0.71, 1 },
     accentDim = { 0.25, 0.82, 0.71, 0.14 },
+    accentLine = { 0.25, 0.82, 0.71, 0.5 },
     trash = { 0.95, 0.70, 0.32, 1 },
     danger = { 0.93, 0.36, 0.36, 1 },
     text = { 0.91, 0.93, 0.95, 1 },
@@ -19,6 +20,7 @@ Theme.colors = {
 }
 
 local WHITE = "Interface\\Buttons\\WHITE8X8"
+local CIRCLE = "Interface\\CharacterFrame\\TempPortraitAlphaMask"
 local ARROW = "Interface\\ChatFrame\\ChatFrameExpandArrow"
 local ARROW_ROTATION = { right = 0, up = math.pi / 2, left = math.pi, down = -math.pi / 2 }
 
@@ -28,6 +30,14 @@ function Theme.Fill(frame, color, layer)
     texture:SetVertexColor(unpack(color))
     texture:SetAllPoints()
     return texture
+end
+
+function Theme.Dot(frame, size, color)
+    local dot = frame:CreateTexture(nil, "ARTWORK")
+    dot:SetTexture(CIRCLE)
+    dot:SetVertexColor(unpack(color))
+    dot:SetSize(size, size)
+    return dot
 end
 
 function Theme.Border(frame, color)
@@ -82,7 +92,7 @@ function Theme.Button(parent, text, width, onClick)
     local button = CreateFrame("Button", nil, parent)
     button:SetSize(width, 24)
     Theme.Fill(button, Theme.colors.panel)
-    Theme.Border(button)
+    local edges = Theme.Border(button)
     AddHover(button)
 
     button.label = Theme.Text(button, 12, Theme.colors.text, text)
@@ -92,6 +102,14 @@ function Theme.Button(parent, text, width, onClick)
     function button:SetUsable(usable)
         self:SetEnabled(usable)
         self.label:SetTextColor(unpack(usable and Theme.colors.text or Theme.colors.disabled))
+    end
+
+    function button:SetSelected(selected)
+        self.selected = selected
+        self.fill = self.fill or Theme.Fill(self, Theme.colors.accentDim, "BORDER")
+        self.fill:SetShown(selected)
+        Theme.Tint(edges, selected and Theme.colors.accent or Theme.colors.border)
+        self.label:SetTextColor(unpack(selected and Theme.colors.accent or Theme.colors.muted))
     end
 
     return button
@@ -226,6 +244,67 @@ function Theme.TextArea(parent, onTyped)
 
     area.edit = edit
     return area
+end
+
+-- A one-line text field
+function Theme.Input(parent, width, onTyped)
+    local input = CreateFrame("EditBox", nil, parent)
+    input:SetSize(width, 24)
+    input:SetAutoFocus(false)
+    input:SetFont(STANDARD_TEXT_FONT, 12, "")
+    input:SetTextColor(unpack(Theme.colors.text))
+    input:SetTextInsets(8, 8, 0, 0)
+    Theme.Fill(input, Theme.colors.field)
+    local edges = Theme.Border(input)
+
+    input:SetScript("OnEscapePressed", input.ClearFocus)
+    input:SetScript("OnEnterPressed", input.ClearFocus)
+    input:SetScript("OnEditFocusGained", function() Theme.Tint(edges, Theme.colors.accent) end)
+    input:SetScript("OnEditFocusLost", function() Theme.Tint(edges, Theme.colors.border) end)
+    input:SetScript("OnTextChanged", function(self, typed)
+        if typed then onTyped(self:GetText()) end
+    end)
+
+    return input
+end
+
+function Theme.SetCooldownIcon(texture, cooldown)
+    texture:SetTexture(ns.Compat.GetIcon(cooldown))
+    texture:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+end
+
+-- A spell or item icon with its tooltip
+function Theme.Icon(parent, size)
+    local icon = CreateFrame("Button", nil, parent)
+    icon:SetSize(size, size)
+    icon:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    Theme.Fill(icon, Theme.colors.field)
+    local edges = Theme.Border(icon)
+
+    local texture = icon:CreateTexture(nil, "ARTWORK")
+    texture:SetPoint("TOPLEFT", 1, -1)
+    texture:SetPoint("BOTTOMRIGHT", -1, 1)
+
+    function icon:SetCooldown(cooldown)
+        self.cooldown = cooldown
+        texture:SetShown(cooldown ~= nil)
+        if cooldown then Theme.SetCooldownIcon(texture, cooldown) end
+    end
+
+    function icon:SetSelected(selected)
+        self.selected = selected
+        texture:SetAlpha(selected and 1 or 0.35)
+        Theme.Tint(edges, selected and Theme.colors.accent or Theme.colors.border)
+    end
+
+    function icon:ShowTooltip()
+        if self.cooldown then ns.Compat.ShowTooltip(self, self.cooldown) end
+    end
+
+    icon:SetScript("OnEnter", icon.ShowTooltip)
+    icon:SetScript("OnLeave", function() GameTooltip:Hide() end)
+
+    return icon
 end
 
 -- A window that can be dragged by its title bar

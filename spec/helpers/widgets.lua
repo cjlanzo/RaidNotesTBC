@@ -36,6 +36,7 @@ function Region:SetSize(width, height) self.width, self.height = width, height e
 function Region:GetWidth() return self.width or 0 end
 function Region:GetHeight() return self.height or 0 end
 function Region:GetSize() return self:GetWidth(), self:GetHeight() end
+function Region:IsMouseOver() return self.mouseOver or false end
 function Region:IsShown() return self.shown end
 function Region:Show() self:SetShown(true) end
 function Region:Hide() self:SetShown(false) end
@@ -49,7 +50,8 @@ function Region:SetShown(shown)
     if script then script(self) end
 end
 
-local Texture = Methods(Region, "SetDesaturated SetRotation SetTexture")
+local Texture = Methods(Region, "SetDesaturated SetRotation SetTexCoord")
+function Texture:SetTexture(texture) self.texture = texture end
 function Texture:SetVertexColor(...) self.color = { ... } end
 
 local FontString = Methods(Region, "SetJustifyH SetSpacing SetWordWrap")
@@ -63,6 +65,8 @@ function FontString:GetStringHeight()
     return self.text and self.text ~= "" and (breaks + 1) * (self.fontSize + 3) or 0
 end
 
+function FontString:GetStringWidth() return #(self.text or "") * self.fontSize / 2 end
+
 local Frame = Methods(Region, [[
     EnableMouse RegisterForDrag SetClampedToScreen SetClipsChildren SetFrameLevel SetFrameStrata SetMovable
     SetResizable SetResizeBounds SetToplevel StartMoving StartSizing StopMovingOrSizing EnableMouseWheel
@@ -73,13 +77,13 @@ function Frame:RegisterEvent(event) self.events[event] = true end
 function Frame:CreateTexture() return widgets.Create("Texture", self) end
 function Frame:CreateFontString() return widgets.Create("FontString", self) end
 
-local Button = Methods(Frame, "SetNormalTexture SetHighlightTexture")
+local Button = Methods(Frame, "SetNormalTexture SetHighlightTexture RegisterForClicks")
 function Button:SetEnabled(enabled) self.enabled = enabled end
 function Button:IsEnabled() return self.enabled ~= false end
 
-function Button:Click()
+function Button:Click(mouseButton)
     assert(self:IsEnabled(), "clicked a disabled button")
-    self.scripts.OnClick(self)
+    self.scripts.OnClick(self, mouseButton or "LeftButton")
 end
 
 local ScrollFrame = Methods(Frame, "SetScrollChild UpdateScrollChildRect")
@@ -87,7 +91,7 @@ function ScrollFrame:GetVerticalScrollRange() return 0 end
 function ScrollFrame:GetVerticalScroll() return self.offset or 0 end
 function ScrollFrame:SetVerticalScroll(offset) self.offset = offset end
 
-local EditBox = Methods(Frame, "SetAutoFocus SetFont SetMultiLine SetSpacing SetTextColor SetFocus ClearFocus")
+local EditBox = Methods(Frame, "SetAutoFocus SetFont SetMultiLine SetSpacing SetTextColor SetFocus ClearFocus HighlightText SetTextInsets")
 function EditBox:GetText() return self.text or "" end
 
 function EditBox:SetText(text)
@@ -101,7 +105,12 @@ function EditBox:Type(text)
     self.scripts.OnTextChanged(self, true)
 end
 
+local GameTooltip = Methods(Frame, "SetOwner SetSpellByID SetText")
+function GameTooltip:SetItemByID(itemID) self.lines = self.itemTooltips[itemID] or {} end
+function GameTooltip:NumLines() return #self.lines end
+
 local TYPES = {
+    GameTooltip = GameTooltip,
     Texture = Texture, FontString = FontString, Frame = Frame,
     Button = Button, ScrollFrame = ScrollFrame, EditBox = EditBox,
 }

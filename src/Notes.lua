@@ -3,12 +3,12 @@ local _, ns = ...
 local Notes = {}
 Notes.__index = Notes
 
-function ns.NewNotes(char)
-    return setmetatable({ char = char }, Notes)
+function ns.NewNotes(char, profiles)
+    return setmetatable({ char = char, profiles = profiles }, Notes)
 end
 
 function Notes:Get(boss)
-    local saved = self.char.encounters[boss.id] or {}
+    local saved = self.profiles:Active().encounters[boss.id] or {}
     return { trash = saved.trash or "", boss = saved.boss or "" }
 end
 
@@ -16,11 +16,11 @@ function Notes:Set(boss, field, text)
     local notes = self:Get(boss)
     notes[field] = text
 
-    self.char.encounters[boss.id] = (notes.trash ~= "" or notes.boss ~= "") and notes or nil
+    self.profiles:Active().encounters[boss.id] = (notes.trash ~= "" or notes.boss ~= "") and notes or nil
 end
 
 function Notes:HasAny(boss)
-    return self.char.encounters[boss.id] ~= nil
+    return self.profiles:Active().encounters[boss.id] ~= nil
 end
 
 function Notes:GetOrder(raid)

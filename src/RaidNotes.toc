@@ -11,11 +11,19 @@ Embeds.xml
 
 Raids.lua
 Compat.lua
+Profiles.lua
 Notes.lua
+Plan.lua
+Share.lua
 Tracker.lua
 TestMode.lua
 UI\Theme.lua
 UI\Overlay.lua
+UI\TrinketPicker.lua
+UI\PlanEditor.lua
+UI\GroupWindow.lua
+UI\ProfileMenu.lua
+UI\ShareWindow.lua
 UI\Journal.lua
 UI\TestPanel.lua
 Main.lua
