@@ -13,6 +13,7 @@ Raids.lua
 Compat.lua
 Profiles.lua
 Notes.lua
+Banes.lua
 Plan.lua
 Share.lua
 Tracker.lua

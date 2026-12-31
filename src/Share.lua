@@ -59,6 +59,7 @@ function Share.Export(name, profile, raidSet, lengths)
                 if plan then
                     for slot, trinket in SortedPairs(plan.trinkets) do Write("trinket", slot .. " " .. WriteCooldown(trinket)) end
                     if plan.healthPotion then Write("potion", "health") end
+                    if plan.bane then Write("bane", Escape(plan.bane)) end
                     for group, uses in SortedPairs(plan.uses) do Write("uses", group .. " " .. Escape(uses)) end
                 end
 
@@ -95,6 +96,12 @@ local BOSS_READERS = {
         if value ~= "health" and value ~= "damage" then return false end
         entry.plan = entry.plan or {}
         entry.plan.healthPotion = value == "health" or nil
+    end,
+    bane = function(entry, value)
+        local bane = Unescape(value)
+        if bane ~= "skip" and not ns.ParseBanes(bane) then return false end
+        entry.plan = entry.plan or {}
+        entry.plan.bane = bane
     end,
     uses = function(entry, value)
         local group, text = value:match("^(%S+) (.+)$")

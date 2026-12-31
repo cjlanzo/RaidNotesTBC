@@ -176,6 +176,7 @@ describe("a boss plan", function()
 
     it("shows one row for each moment of the fight", function()
         Load()
+        editor.banes.modes.skip:Click()
         editor.length:Type("2:05")
         game:holdItem(TRINKET)
         editor.slots[1]:Click()
@@ -205,6 +206,7 @@ describe("a boss plan", function()
 
     it("puts boss percentages in order using the fight length", function()
         Load()
+        editor.banes.modes.skip:Click()
         editor.length:Type("5:00")
         editor.rows[1].inputs.health:Type("70, 20")
         editor.rows[2].inputs.time:Type("2:00")
@@ -217,6 +219,7 @@ describe("a boss plan", function()
 
     it("puts custom text in order by the time it mentions", function()
         Load()
+        editor.banes.modes.skip:Click()
         editor.length:Type("2:30")
         editor.rows[1].inputs.time:Type("2:00")
         editor.rows[2].inputs.text:Type("first Doom expiring (1:00)")
@@ -228,6 +231,7 @@ describe("a boss plan", function()
 
     it("puts the events of the fight on a timeline", function()
         Load()
+        editor.banes.modes.skip:Click()
         local overlay = game.addon.overlay
         editor.length:Type("2:15")
         editor.potions.health:Click()
@@ -269,6 +273,7 @@ describe("a boss plan", function()
         end
 
         Load()
+        editor.banes.modes.skip:Click()
         editor.length:Type("2:15")
         editor.rows[1].modes.cooldown:Click()
         editor.rows[2].inputs.text:Type("first Doom expiring (1:00)")
@@ -285,6 +290,7 @@ describe("a boss plan", function()
 
     it("doesn't guess when a cooldown of unknown length is ready again", function()
         Load()
+        editor.banes.modes.skip:Click()
         game.itemTooltips[TRINKET] = { "Weakness Analyzer", "Use:" }
         game:holdItem(TRINKET)
         editor.slots[1]:Click()
@@ -413,6 +419,104 @@ describe("a boss plan", function()
         assert.equal(2, #Groups())
     end)
 
+    local function BaneRows()
+        local rows = {}
+        for _, row in ipairs(game.addon:GetView().plan or {}) do
+            for _, cooldown in ipairs(row.cooldowns) do
+                if cooldown.spell == 603 or cooldown.spell == 11713 then table.insert(rows, Label(row)) end
+            end
+        end
+        return rows
+    end
+
+    local AGONY_ONLY = { "0:00 On pull  \194\183  Agony" }
+    local ONE_DOOM = { "0:00 On pull  \194\183  Doom", "1:00 Agony after Doom lands" }
+
+    for length, expected in pairs({
+        ["0:45"] = AGONY_ONLY,
+        ["1:06"] = AGONY_ONLY,
+        ["1:07"] = ONE_DOOM,
+        ["1:30"] = ONE_DOOM,
+        ["2:06"] = ONE_DOOM,
+        ["2:07"] = { "0:00 On pull  \194\183  Doom x2", "2:00 Agony after Doom lands" },
+        ["3:20"] = { "0:00 On pull  \194\183  Doom x3", "3:00 Agony after Doom lands" },
+    }) do
+        it("plans the banes of a fight of " .. length, function()
+            Load()
+            editor.length:Type(length)
+            assert.same(expected, BaneRows())
+        end)
+    end
+
+    it("asks for a fight length before planning banes", function()
+        Load()
+        assert.same({}, BaneRows())
+        assert.equal("Set a fight length to plan banes.", editor.banes.note:GetText())
+
+        editor.length:Type("1:30")
+        assert.are_not.equal("Set a fight length to plan banes.", editor.banes.note:GetText())
+    end)
+
+    it("shares the pull row with the cooldowns used then", function()
+        Load()
+        editor.length:Type("1:30")
+        assert.equal("0:00 On pull  \194\183  Doom: spell:603 spell:20572 potion spell:18288", Rows()[1])
+    end)
+
+    it("keeps one bane for the whole fight, or none, on bosses that need it", function()
+        Load()
+        editor.length:Type("3:20")
+        editor.banes.modes.agony:Click()
+        assert.same(AGONY_ONLY, BaneRows())
+        assert.is_true(editor.banes.modes.agony.selected)
+
+        editor.banes.modes.doom:Click()
+        assert.same({ "0:00 On pull  \194\183  Doom" }, BaneRows())
+
+        editor.banes.modes.skip:Click()
+        assert.same({}, BaneRows())
+
+        editor.banes.modes.auto:Click()
+        assert.equal(2, #BaneRows())
+        assert.is_false(game.addon.plans:Has(boss))
+    end)
+
+    it("follows custom bane steps and keeps them when switched off", function()
+        Load()
+        editor.banes.modes.custom:Click()
+        assert.is_true(editor.banes.modes.auto.selected)
+
+        local steps = { "0:00 On pull  \194\183  Agony", "0:30 Doom", "1:30 Agony after Doom lands" }
+        editor.banes.input:Type("agony, 0:30 doom, 1:30 agony")
+        assert.same(steps, BaneRows())
+        assert.is_true(editor.banes.modes.custom.selected)
+
+        editor.banes.input:Type("agony, 0:30 doom, 1:30 ag")
+        assert.same(steps, BaneRows())
+        editor.banes.input:Type("agony, 0:30 doom, 1:30 agony")
+
+        editor.banes.modes.auto:Click()
+        assert.same({}, BaneRows())
+        assert.equal("agony, 0:30 doom, 1:30 agony", editor.banes.input:GetText())
+
+        editor.banes.modes.custom:Click()
+        assert.same(steps, BaneRows())
+    end)
+
+    it("plans banes only for warlocks on clients that have them", function()
+        for _, client in ipairs(wow.clients) do
+            Load(client.name)
+            editor.length:Type("1:30")
+            assert.equal(client.name == "Forever", editor.banes:IsShown())
+            assert.equal(client.name == "Forever" and 2 or 0, #BaneRows())
+        end
+
+        Load("Forever", { class = "MAGE", race = "Troll" })
+        editor.length:Type("1:30")
+        assert.is_false(editor.banes:IsShown())
+        assert.is_nil(game.addon:GetView().plan)
+    end)
+
     it("shows the mob type and fight length on the notes", function()
         Load()
         editor.length:Type("1:3")
@@ -496,6 +600,7 @@ describe("sharing", function()
         journal.fields.boss.edit:Type("line one\nback\\slash |cffff0000red|r")
         editor.length:Type("2:05")
         editor.potions.health:Click()
+        game.addon.plans:Set(journal.boss, "agony, 0:30 doom", "bane")
         game:holdItem(TRINKET)
         editor.slots[1]:Click()
         editor.rows[1].inputs.health:Type("20")
@@ -550,6 +655,7 @@ describe("sharing", function()
             ["RaidNotes 1\nprofile A\nboss"] = "Line 3: this client has no boss .",
             ["RaidNotes 1\nprofile A\nlength 90"] = "Line 3 can't be read: length 90",
             ["RaidNotes 1\nprofile A\nboss 3491\ntrinket 3 item:1"] = "Line 4 can't be read: trinket 3 item:1",
+            ["RaidNotes 1\nprofile A\nboss 3491\nbane elements"] = "Line 4 can't be read: bane elements",
             ["RaidNotes 1\nprofile A\ngroup item:1"] = "Line 3 can't be read: group item:1",
             ["RaidNotes 1\nprofile A\ncooldown item:1"] = "Line 3 can't be read: cooldown item:1",
         }) do
