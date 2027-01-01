@@ -44,7 +44,7 @@ function RaidNotes:OnInitialize()
     self.raidSet = ns.Compat.GetRaidSet()
     self.profiles = ns.NewProfiles(self.db.char, ns.StartingCooldowns(select(2, UnitClass("player")), (select(2, UnitRace("player")))))
     self.notes = ns.NewNotes(self.db.char, self.profiles)
-    self.plans = ns.NewPlans(self.profiles, self.db.char.lengths)
+    self.plans = ns.NewPlans(self.profiles, self.db.char.lengths, ns.Compat.HasBanes())
     self.log = {}
 
     self.tracker = ns.NewTracker({

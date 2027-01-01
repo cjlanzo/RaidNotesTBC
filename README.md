@@ -17,6 +17,7 @@ Above each boss's notes is a plan. Whatever you set there shows on the on-screen
 
 - **Trinkets:** hover a slot to list the trinkets you wear or have in your bags, and click one. Trinkets made for the boss's creature type come first, and ones made for another type come last. You can also drag a trinket onto a slot. Right-click to clear it. A trinket with a use effect joins your cooldowns.
 - **Potion:** click the damage potion or the health potion. The bright one is selected.
+- **Bane** (warlocks on Forever): **Auto** plans it from the fight length: as many Dooms as can land at least 7 seconds before the kill, then Agony. For fights that need something else, pick **Doom**, **Agony** or **Skip**, or type your own steps next to **Custom**, such as `agony, 0:30 doom`.
 - **When to use cooldowns:** click **Pull**, **On CD**, **%**, **Time**, **Custom** or **Skip** for each group. On CD works out when the group is ready again and lists it at that time. Lit buttons are on, and you can combine them, such as Pull and 20%. Turning one off keeps what you typed.
 - **Fight length:** how long you expect the fight to last, such as `2:15`.
 

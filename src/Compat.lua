@@ -87,6 +87,13 @@ function Compat.GetItemName(itemID)
     return name
 end
 
+local BANE_OF_HAVOC = 1225228
+
+-- On other clients Doom and Agony are curses, or work differently
+function Compat.HasBanes()
+    return select(2, UnitClass("player")) == "WARLOCK" and C_Spell.DoesSpellExist(BANE_OF_HAVOC)
+end
+
 function Compat.ShowTooltip(owner, cooldown)
     GameTooltip:SetOwner(owner, "ANCHOR_RIGHT")
     local item = cooldown.item or cooldown.potion and GetPotionItem(cooldown.potion)

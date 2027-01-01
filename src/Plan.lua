@@ -1,6 +1,6 @@
 local _, ns = ...
 
--- Which trinkets, potion and cooldowns to use on each boss, and when.
+-- Which trinkets, potion, banes and cooldowns to use on each boss, and when.
 --
 -- A cooldown is { spell = id } or { item = id }, plus its length in seconds.
 -- Items without a length are passive. Cooldowns are grouped by length unless
@@ -201,8 +201,8 @@ function ns.RankTrinkets(owned, mobType)
     return choices
 end
 
-function ns.NewPlans(profiles, lengths)
-    return setmetatable({ profiles = profiles, lengths = lengths }, Plans)
+function ns.NewPlans(profiles, lengths, hasBanes)
+    return setmetatable({ profiles = profiles, lengths = lengths, hasBanes = hasBanes }, Plans)
 end
 
 function Plans:Get(boss)
@@ -260,6 +260,48 @@ end
 
 function Plans:SetHealthPotion(boss, wanted)
     self:Set(boss, wanted or nil, "healthPotion")
+end
+
+local BANE_MODES = { doom = true, agony = true, skip = true }
+
+-- A plan's bane is nil for auto, one of BANE_MODES, or custom steps such as "agony, 0:30 doom"
+function Plans:GetBaneMode(boss)
+    local bane = self:Get(boss).bane
+    return not bane and "auto" or BANE_MODES[bane] and bane or "custom"
+end
+
+function Plans:GetBaneText(boss)
+    local plan = self:Get(boss)
+    return self:GetBaneMode(boss) == "custom" and plan.bane or (plan.drafts or {}).bane
+end
+
+-- Returns false when the mode needs something typed first
+function Plans:SetBaneMode(boss, mode)
+    local text = self:GetBaneText(boss)
+    if mode == "custom" and not (text and ns.ParseBanes(text)) then return false end
+
+    self:Set(boss, text, "drafts", "bane")
+    self:Set(boss, mode == "custom" and text or mode ~= "auto" and mode or nil, "bane")
+    return true
+end
+
+-- Keeps the last steps that could be read while the player is still typing
+function Plans:TypeBanes(boss, text)
+    text = text:match("^%s*(.-)%s*$")
+    self:Set(boss, text ~= "" and text or nil, "drafts", "bane")
+
+    if text == "" then
+        self:Set(boss, nil, "bane")
+    elseif ns.ParseBanes(text) then
+        self:Set(boss, BANE_MODES[text:lower()] and text:lower() or text, "bane")
+    end
+end
+
+function Plans:GetBanes(boss)
+    local mode = self:GetBaneMode(boss)
+    if not self.hasBanes or mode == "skip" then return {} end
+    if mode == "auto" then return ns.GetAutoBanes(self:GetLength(boss)) end
+    return ns.ParseBanes(self:Get(boss).bane) or {}
 end
 
 function Plans:SetUses(boss, group, text)
@@ -471,6 +513,17 @@ function Plans:GetMoments(boss)
             table.insert(moments, moment)
         end
         table.insert(seen[key].cooldowns, cooldown)
+        return seen[key]
+    end
+
+    local banes, pullBane = self:GetBanes(boss), nil
+    for index, step in ipairs(banes) do
+        local text = ns.DescribeBane(step, banes[index - 1])
+        if step.seconds == 0 then
+            pullBane = { moment = Add(ns.GetBaneIcon(step), DescribeUse({ kind = "pull" })), text = text }
+        else
+            Add(ns.GetBaneIcon(step), { when = ns.FormatTime(step.seconds), text = text, rank = RANKS.timed, seconds = step.seconds })
+        end
     end
 
     for _, group in ipairs(self:GetGroups(boss)) do
@@ -497,6 +550,8 @@ function Plans:GetMoments(boss)
     end
     if self:UsesHealthPotion(boss) then Add(HEALTH_POTION, { text = "Save for health", rank = RANKS.health, seconds = 0 }) end
 
+    if pullBane then pullBane.moment.text = pullBane.moment.text .. "  \194\183  " .. pullBane.text end
+
     table.sort(moments, function(a, b)
         if a.rank ~= b.rank then return a.rank < b.rank end
         if a.seconds ~= b.seconds then return a.seconds < b.seconds end
@@ -507,7 +562,7 @@ end
 
 -- The rows of icons on the notes, or nil when there is nothing planned
 function Plans:Describe(boss)
-    if not self:Has(boss) and #self.profiles:Active().cooldowns == 0 then return end
+    if not self:Has(boss) and #self.profiles:Active().cooldowns == 0 and #self:GetBanes(boss) == 0 then return end
 
     local trinkets = {}
     for slot = 1, 2 do table.insert(trinkets, self:GetTrinket(boss, slot)) end

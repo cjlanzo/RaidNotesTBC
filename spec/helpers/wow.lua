@@ -157,7 +157,10 @@ local function FakeGameApis(game, client)
     function api.ClearCursor() game.cursor = nil end
 
     function api.GetSpellBaseCooldown(spellID) return (game.spellCooldowns[spellID] or 0) * 1000, 1500 end
-    api.C_Spell = { GetSpellTexture = function(spellID) return spellID end }
+    api.C_Spell = {
+        GetSpellTexture = function(spellID) return spellID end,
+        DoesSpellExist = function(spellID) return spellID ~= 1225228 or client.name == "Forever" end,
+    }
     api.C_Item = {
         GetItemIconByID = function(itemID)
             if itemID ~= 250937 or client.name == "Forever" then return itemID end
